@@ -1,0 +1,476 @@
+<style>
+    .flex { display: flex; }
+    .justify-center { justify-content: center; }
+    .items-center { align-items: center; }
+    .h-60 { height: 60vh; }
+
+    .spinner-sugerencias {
+        width: 15px;
+        height: 15px;
+    }
+
+    .sugerencias-btn {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .tabla-inactiva {
+    opacity: 0.5; /* Hace que la tabla se vea más tenue */
+    pointer-events: none; /* Bloquea interacciones con la tabla */        
+    }
+    .spinner-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255, 255, 255, 0.7); /* Fondo semitransparente */
+    padding: 20px;
+    border-radius: 10px;
+    z-index: 10;
+    }
+
+    .contenedor {
+        display: flex;
+        justify-content: center; /* Centra horizontal */
+        /*align-items: center;  */   /* Centra vertical */
+        height: 100vh;           /* Altura completa de la pantalla */
+    }
+    
+    .status-detenido {
+        /*background-color: #f5cfcaa2;  Light yellow */
+        background: linear-gradient(to right, #ec9d93a2,15%, white);
+    }
+
+    .indicadorInicial {
+        font-size: 1.125rem;
+        font-weight: 700;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+
+    .bgOk {
+        background: linear-gradient(to right, #48bb78,92%, white);;
+    }
+
+    .bgFallida {
+        background: linear-gradient(to right, #F57C00,92%, white);;
+    }
+
+    .bgDetenida {
+        background: linear-gradient(to right, #F56565,92%, white);;
+    }
+
+    .cmdspinner {
+        background: linear-gradient(to right, #424040,92%, white);;
+    }
+
+    .bgTerminalWindow {
+        background: linear-gradient(to top, #f1f5f9,80%, white);        
+    }
+
+</style>
+
+
+<p-toolbar styleClass="mb-6" >
+    <ng-template #start >
+        <div class="grid grid-cols-1 gap-4 " [style]="{  }" >
+            <div class="flex flex-wrap justify-end gap-2" >
+                <div class="flex-initial" [style]="{  }">
+                    <p-button   pTooltip="Recargar Datos" tooltipPosition="top"
+                                icon="pi pi-sync" 
+                                severity="secondary"                                 
+                                (click)="RefrescarDatos()"/>
+                </div>                          
+            </div>
+        </div>
+    </ng-template>
+    <ng-template #center>
+        <div class="grid grid-cols-6 gap-4 w-full" [style]="{ width:'100%' }" >
+            <div class="col-span-2">
+                <p-chip class="!py-0 !pl-0 !pr-4">
+                    <span class="bgDetenida text-primary-contrast rounded-full w-8 h-8 flex items-center justify-center">
+                        <i class="pi pi-stop-circle"></i>
+                    </span>
+                    <div *ngIf="!isLoading">
+                        <span class="ml-2 font-medium">Detenidas</span>
+                        <span class="indicadorInicial">{{ conteo[estado.detenida] }}</span>    
+                    </div>
+                    <div *ngIf="isLoading">
+                        <i class="pi pi-spin pi-spinner-dotted" style="font-size: 1rem"></i>
+                    </div>                
+                </p-chip>
+            </div>
+            <div class="col-span-2">
+                <p-chip class="!py-0 !pl-0 !pr-4">
+                    <span class="bgFallida text-primary-contrast rounded-full w-8 h-8 flex items-center justify-center">
+                        <i class="pi pi-times-circle"></i>
+                    </span>
+                    <div *ngIf="!isLoading">
+                        <span class="ml-2 font-medium">Fallidas</span>
+                        <span class="indicadorInicial">{{ conteo[estado.fallida] }}</span>
+                    </div>
+                    <div *ngIf="isLoading">
+                        <i class="pi pi-spin pi-spinner-dotted" style="font-size: 1rem"></i>
+                    </div>
+                </p-chip>
+            </div>
+            <div class="col-span-2">
+                <p-chip class="!py-0 !pl-0 !pr-4">
+                    <span class="bgOk text-primary-contrast rounded-full w-8 h-8 flex items-center justify-center">
+                        <i class="pi pi-check-circle"></i>
+                    </span>
+                    
+                    <div *ngIf="!isLoading">
+                        <span class="ml-2 font-medium">OK</span>
+                        <span class="indicadorInicial">{{ conteo[estado.ok] }}</span>
+                    </div>
+                    <div *ngIf="isLoading">
+                        <i class="pi pi-spin pi-spinner-dotted" style="font-size: 1rem"></i>
+                    </div>
+                </p-chip>
+            </div>
+            
+        </div>
+    </ng-template>   
+    <ng-template #end>
+    </ng-template> 
+</p-toolbar>
+
+<!-- 🚀 SPINNER MIENTRAS CARGA -->
+<div *ngIf="isLoading" class="flex justify-center items-center h-60">
+    <p-progressSpinner></p-progressSpinner>
+</div>
+<div *ngIf="isLoadingSugerencia" class="spinner-overlay">
+<p-progressSpinner></p-progressSpinner>
+</div>
+<!-- <p-progressSpinner *ngIf="isLoadingSugerencia" class="spinner-sugerencias "></p-progressSpinner> -->
+
+<div class="card" *ngIf="!isLoading"> 
+    <p-table #dt 
+             [value]="urlDataCloneDeep" 
+             [paginator]="true" 
+             [globalFilterFields]="['app.nombre', 'app.status', 'detalle.plataformadedesarrollo']"
+             [rows]="10" 
+             [rowsPerPageOptions]="[10, 25, 50]"
+             responsiveLayout="scroll" 
+             [ngClass]="{'tabla-inactiva': isLoadingSugerencia}">
+
+        <ng-template #caption>
+            <div class="flex items-center justify-between">
+                <h5 class="m-0">📊 Estado de Aplicaciones</h5>
+                <p-iconfield>
+                    <p-inputicon styleClass="pi pi-search" />
+                    <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Buscar..."  class="w-full sm:w-auto"/>
+                </p-iconfield>
+            </div>
+        </ng-template>
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Nombre de la Aplicación</th>
+                <th>Plataforma</th>
+                <th>URL</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>            
+        </ng-template>            
+        <ng-template pTemplate="body" let-result>
+            <tr [ngClass]="EstiloFila(result)">
+                <td>{{ result.app.nombre }}</td>
+                <td>{{ result.detalle.plataformadedesarrollo.toUpperCase() }}</td>
+                <td>
+                    <a *ngIf="result.app.url" [href]="result.app.url" target="_blank" class="link-button">
+                        🌐 Ver
+                    </a>
+                </td>
+                <td>
+                    <span [ngClass]="{
+                                        'text-green-500': result.app.status === 'OK', 
+                                        'text-orange-500': result.app.status === 'Fallida',
+                                        'text-red-500': result.app.status === 'Detenida'
+                                    }">
+                        <i *ngIf="result.app.status === 'OK'" class="pi pi-check-circle"></i>
+                        <i *ngIf="result.app.status === 'Fallida'" class="pi pi-times-circle"></i>
+                        <i *ngIf="result.app.status === 'Detenida'" class="pi pi-stop-circle"></i>
+                        {{ result.app.status || 'Desconocido' }}
+                    </span>
+                </td>                
+                <td>
+                    <div class="flex gap-1">
+                        <div class="flex-initial" [style]="{  }">
+                            <button pButton 
+                                    pTooltip="Detalle de la aplicación" 
+                                    tooltipPosition="top" 
+                                    icon="pi pi-id-card" 
+                                    (click)="verAppInfo(result)">
+                            </button>
+                        </div>
+                        <div class="flex-initial" [style]="{  }">
+                            <button pButton 
+                                    pTooltip="Diagnostico" 
+                                    tooltipPosition="top" 
+                                    label=">_" 
+                                    variant="outlined" severity="secondary"
+                                    (click)="appDiagnostico(dt, result)">
+                            </button>
+                        </div>                        
+                        <div class="flex-initial" [style]="{  }">
+                            <button *ngIf="result.app.status === 'Fallida'" pButton 
+                                    pTooltip="Error" tooltipPosition="top"        
+                                    icon="pi pi-exclamation-triangle"
+                                    severity="danger" 
+                                    (click)="verAppError(result)"></button>
+                        </div>
+                        <div class="flex-initial" [style]="{  }">
+                            <button *ngIf="result.app.status === 'Fallida'" pButton 
+                                [disabled]="isLoadingSugerencia"
+                                pTooltip="Sugerencia de solución" tooltipPosition="bottom"                                
+                                icon="pi pi-lightbulb"                                 
+                                severity="warn"
+                                (click)="obtenerSugerencias(result)">                            
+                            </button>
+                        </div>
+                    </div>
+                </td>                
+            </tr>
+        </ng-template>
+    </p-table>
+
+    <!--monitoreo-->
+    <div *ngIf="mostrarTerminal">
+         <p-divider />
+        <div class="flex items-center justify-center bgTerminalWindow" [style]="{'width':'100%'}">
+            <div class="grow">
+                <div class="flex justify-start items-center">
+                    <div class="flex-initial font-medium">
+                        <i class="pi pi-desktop" style="margin-right: 8px;"></i>
+                        <strong>Servidor App:</strong>
+                    </div>
+                    <div class="flex-initial pr-6">{{ datosDetalle?.detalle.servidordeapp }}</div>
+                    <div>
+                        <p-chip class="!py-0 !pl-0 !pr-4">
+                            <span   class="rounded-full w-6 h-6 flex items-center justify-center" 
+                                    [ngClass]="commandResult[datosDetalle?.detalle.servidordeapp].chipClass">
+                                
+                                <div *ngIf="commandResult[datosDetalle?.detalle.servidordeapp].isLoading">
+                                    <i class="pi pi-spin pi-spinner-dotted" style="font-size: 1rem"></i>
+                                </div>
+                                <div *ngIf="!commandResult[datosDetalle?.detalle.servidordeapp].isLoading">
+                                    <i  [ngClass]="commandResult[datosDetalle?.detalle.servidordeapp].iconClass"  
+                                        style="font-size: 1rem">
+                                    </i>
+                                </div>
+                            </span>
+                            <div>
+                                <p-button 
+                                    pTooltip="Ejecutar ping" 
+                                    tooltipPosition="top" 
+                                    label="Ping"                                    
+                                    variant="text" 
+                                    severity="info" 
+                                    (click)="commandPing(datosDetalle?.detalle.servidordeapp, '2')"
+                                    link
+                                />
+                                
+                            </div>
+                        </p-chip>
+                    </div>
+                </div>
+            </div>
+            <div class="grow">
+                <div class="flex justify-start items-center">
+                    <div class="flex-initial font-medium">
+                        <i class="pi pi-database" style="margin-right: 8px;"></i>
+                        <strong>Servidor DB:</strong>
+                    </div>
+                    <div class="flex-initial pr-6">{{ datosDetalle?.detalle.servidordb }}</div>
+                    <div>
+                        <p-chip class="!py-0 !pl-0 !pr-4">
+                            <span   class="rounded-full w-6 h-6 flex items-center justify-center" 
+                                    [ngClass]="commandResult[datosDetalle?.detalle.servidordb].chipClass">
+                                
+                                <div *ngIf="commandResult[datosDetalle?.detalle.servidordb].isLoading">
+                                    <i class="pi pi-spin pi-spinner-dotted" style="font-size: 1rem"></i>
+                                </div>
+                                <div *ngIf="!commandResult[datosDetalle?.detalle.servidordb].isLoading">
+                                    <i  [ngClass]="commandResult[datosDetalle?.detalle.servidordb].iconClass"  
+                                        style="font-size: 1rem">
+                                    </i>
+                                </div>
+                            </span>
+                            <div>
+                                <p-button 
+                                    pTooltip="Ejecutar ping" 
+                                    tooltipPosition="top" 
+                                    label="Ping"                                    
+                                    variant="text" 
+                                    severity="info" 
+                                    (click)="commandPing(datosDetalle?.detalle.servidordb, '3')"
+                                    link
+                                />
+                            </div>
+                        </p-chip>
+                    </div>
+                </div>
+            </div>
+            <div class="flex-initial">
+                <button pButton 
+                        pTooltip="Cerrar Terminal" 
+                        tooltipPosition="top" 
+                        icon="pi pi-times"
+                        [rounded]="true" 
+                        [text]="true" 
+                        severity="info" 
+                        (click)="closeTerminal(dt)">
+                </button>
+            </div>
+        </div>
+        <div class="flex justify-center" [style]="{}">
+            <app-command> </app-command>        
+        </div>
+    </div>
+</div>
+
+<!-- Modal para mostrar sugerencias -->
+<p-dialog [(visible)]="mostrarAlerta" modal [header]="'💡 Sugerencia para ' + nombreAplicacion" [style]="{ width: '40%' }">
+    
+    <div class="grid grid-cols-1 gap-4">
+        <div class="" [style]="{  }">
+            <div [innerHTML]="htmlContenttest"></div> 
+        </div>
+        <div class="flex justify-end" [style]="{  }">
+            <button pButton label="Cerrar" class="p-button-text" (click)="cerrarAlerta()"></button>
+        </div>
+    </div>
+</p-dialog>
+
+<!-- Modal para mostrar error -->
+<p-dialog [(visible)]="mostrarModalError" modal [header]="'⚠️ Error en la aplicación ' + nombreAplicacion" [style]="{ width: '40%' }">
+    
+    <div class="grid grid-cols-1 gap-4">
+        <div class="" [style]="{  }">
+            <div class="flex gap-2">
+                <div class="flex-initial" [style]="{  }">
+                    <label>
+                        <i class="pi pi-times-circle" style="margin-right: 8px;"></i>
+                        <strong>Codigo De Error:</strong>
+                    </label>
+                </div>
+                <div class="grow" [style]="{  }">
+                    {{ datosDetalle?.app.codigoError }}
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <div class="flex-initial" [style]="{  }">
+                    <label>
+                        <i class="pi pi-book" style="margin-right: 8px;"></i>
+                        <strong>Descripción Del Error: </strong>                 
+                    </label>
+                </div>
+                <div class="w-32 grow" [style]="{  }">
+                    {{ datosDetalle?.app.descripcionError }}
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-end" [style]="{  }">
+            <button pButton label="Cerrar" class="p-button-text" (click)="cerrarModalError()"></button>        
+        </div>
+    </div>    
+</p-dialog>
+
+<!-- Modal para mostrar detalles de la URL -->
+<p-dialog [(visible)]="mostrarModalInfo" modal [header]="'ℹ️ '+  nombreAplicacion" [style]="{ width: '40%' }">
+    <div class="grid grid-cols-1 gap-4">
+        <div class="" [style]="{  }">
+            <div class="flex justify-center" [style]="{ 'height':'325px' }" >
+                <img class="h-50 w-98 object-fill" 
+                     [src]="datosDetalle?.detalle.urldiagramaarquitectura" 
+                     alt="Diagrama de Arquitectura" />
+            </div>
+        </div>
+        <div class="" [style]="{  }">
+            <div class="flex gap-2" [style]="{  }">
+                <div class="flex-initial" [style]="{  }">
+                    <i class="pi pi-eye" style="margin-right: 8px;"></i>
+                    <label><strong>Estado:</strong></label>   
+                </div>
+                <div class="grow" [style]="{  }">
+                    <p-tag *ngIf="estadoApp"  
+                            icon="pi pi-times" 
+                            severity="danger" 
+                            value="Detenida" />
+                    <p-tag *ngIf="!estadoApp" 
+                            icon="pi pi-check" 
+                            severity="success" 
+                            value=" Activa" />
+                </div>
+            </div>
+            <div class="flex gap-2" [style]="{  }">
+                <div class="flex-initial" [style]="{  }">
+                    <i class="pi pi-user" style="margin-right: 8px;"></i>
+                    <label><strong>Responsable:</strong></label>   
+                </div>
+                <div class="grow" [style]="{  }">
+                    {{ datosDetalle?.detalle.personaresponsable }}
+                </div>
+                <div class="flex-initial" [style]="{  }">
+                    <label>
+                        <i class="pi pi-folder-open" style="margin-right: 8px;"></i>
+                        <strong>Área:</strong>                
+                    </label>
+                </div>
+                <div class="grow" [style]="{  }">
+                    {{ datosDetalle?.detalle.arearesponsable }}
+                </div>                
+            </div>
+            <div class="flex gap-2" [style]="{  }">
+                <div class="flex-initial" [style]="{  }">
+                    <label>
+                        <i class="pi pi-at" style="margin-right: 8px;"></i>
+                        <strong>Email: </strong>                 
+                    </label>
+                </div>
+                <div class="w-32 grow" [style]="{  }">
+                    {{ datosDetalle?.detalle.emailpersonaresponsable }}
+                </div>
+            </div>
+            <div class="flex gap-2">                
+                <div class="flex-initial" [style]="{  }">
+                    <label>
+                        <i class="pi pi-code" style="margin-right: 8px;"></i>
+                        <strong>Plataforma De Desarrollo:</strong>                
+                    </label>
+                </div>
+                <div class="w-32 grow" [style]="{  }">
+                    {{ datosDetalle?.detalle.plataformadedesarrollo }}
+                </div>
+            </div>
+            <div class="flex gap-2" [style]="{  }">
+                <div class="flex-initial" [style]="{  }">
+                    <label>
+                        <i class="pi pi-desktop" style="margin-right: 8px;"></i>
+                        <strong>Servidor De Aplicaciones:</strong>                
+                    </label>
+                </div>
+                <div class="grow" [style]="{  }">
+                    {{ datosDetalle?.detalle.servidordeapp }}
+                </div>
+            </div>
+            <div class="flex gap-2">                
+                <div class="flex-initial" [style]="{  }">
+                    <label>
+                        <i class="pi pi-database" style="margin-right: 8px;"></i>
+                        <strong>Servidor DB:</strong>                
+                    </label>
+                </div>
+                <div class="w-32 grow" [style]="{  }">
+                    {{ datosDetalle?.detalle.servidordb }}
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-end" [style]="{  }" >
+            <button pButton label="Cerrar" class="p-button-text" (click)="cerrarModalInfo()"></button>        
+        </div>
+    </div>
+</p-dialog>

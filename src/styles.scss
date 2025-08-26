@@ -1,0 +1,92 @@
+/* You can add global styles to this file, and also import other style files */
+@use './tailwind.css';
+@use './assets/layout/layout.scss';
+@use 'primeicons/primeicons.css';
+//@use 'primeflex/primeflex.scss';
+@use './assets/demo/demo.scss';
+
+// .custom-svg {
+//     transform: scale(3); /* Escala el SVG al 50% de su tamaño original */
+//     margin-left: 50px;
+// }
+/* bienvenida.component.css */
+.welcome-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column; /* Apila los elementos verticalmente */
+    text-align: center; /* Alinea el texto en el centro */
+    min-height: 300px; /* Opcional: Ajusta la altura mínima si es necesario */
+  }
+  
+  .pi.pi-terminal-custom {
+        background: url('assets/images/iconos/icon_terminal.svg') no-repeat center center;
+        background-size: contain;
+        width: 1.2em;
+        height: 1.2em;
+        display: inline-block;
+    }
+  
+  .logo-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom:0.001rem; /* Espacio debajo del logo */
+  }
+
+  .welcome-text {
+    margin: 0.5rem 0; /* Margen para separar el título y el párrafo */
+    font-weight: 400; /* Ajusta el peso de la fuente si es necesario */
+  }
+
+  .page-header-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100px;
+    width: 100%;  /* Esto asegura que el header ocupe todo el ancho */
+    padding: 0;
+    border: 0.3px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.page-header {
+    font-size: 22px;
+    margin: 0;
+    text-align: center; /* Centra el texto */
+    width: 100%; /* Asegura que el texto se ajuste al contenedor */
+}
+.router-outlet-container {
+    margin: 20px; /* Ajusta el margen según lo necesites */
+    border-radius: 8px; /* Borde redondeado */
+    border: 1px solid #e5e7eb; /* Borde con color claro */
+    padding: 15px; /* Agrega padding para separar el contenido del borde */
+    background-color: #fff; /* Fondo blanco para el contenedor */
+}
+.tolbar-list {
+    margin: 20px; /* Mismo margen que en el router-outlet */
+    border-radius: 8px; /* Borde redondeado, si quieres aplicarlo también */
+    border: 1px solid #e5e7eb; /* Borde con color claro */
+    padding: 10px; /* Espaciado interno, ajustable */
+}
+@media (max-width: 768px) {
+  body {
+      transform: scale(0.85); /* Ajusta el valor para obtener el efecto deseado */
+      transform-origin: top center; /* Hace que la escala se aplique desde la parte superior */
+  }
+}
+:host ::ng-deep .p-dialog {
+  width: 90%;
+  max-width: 400px;
+}
+// #google_translate_element {
+//   text-align: left;
+//   margin: 6px;
+// }
+// .goog-te-banner-frame {
+//   display: none !important;
+// }
+// .goog-te-gadget {
+//   font-size: 10px !important;
+//   color: #000 !important;
+// }
+

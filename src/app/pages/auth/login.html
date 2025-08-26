@@ -1,0 +1,53 @@
+<style>
+    .custom-svg {
+        transform: scale(0.5); /* Escala el SVG al 50% de su tamaño original */
+        margin-left: 50px;
+    }
+
+    .error-messages {
+        color: red;        
+    }
+</style>
+
+<app-floating-configurator />
+<div class="bg-surface-50 dark:bg-surface-950 flex items-center justify-center min-h-[100vh] min-w-[10vw] overflow-hidden">
+    <div class="flex flex-col items-center justify-center">
+        <div style="border-radius: 56px; padding: 0.3rem; background: linear-gradient(180deg, var(--primary-color) 10%, rgba(33, 150, 243, 0) 30%)">
+            <div class="w-full bg-surface-0 dark:bg-surface-900 py-20 px-8 sm:px-20" style="border-radius: 53px">
+                <div class="text-center mb-8">
+                    <svg class="custom-svg" viewBox="0 0 1203 388" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path 
+                        fill="currentColor" 
+                        fill-rule="evenodd"
+                        clip-rule="evenodd"                    
+                        d="M624.5 179v100h-62c-36 0-36-10-36-50 0-34 0-50 36-50zm71 159V50h-71v71h-62c-88 0-108 30-108 108 0 74 14 109 109 109zm118-109c0-38 0-50 36-50h22v-58h-22c-88 0-108 14-108 108v109h72zm268-50v100h-62c-36 0-36-10-36-50 0-34 0-50 36-50zm71 159V121h-133c-88 0-108 30-108 108 0 74 14 109 109 109zM175 121l.5 217h71V179h54c36 0 36 12 36 50v109h72V229c0-94-20-108-108-108zm-53.5 0H50v217h71.5z"
+                        />
+                    </svg>
+                    <div class="text-surface-900 dark:text-surface-0 text-3xl font-medium mb-4">Te damos la bienvenida a Indrabajo</div>
+                    <span class="text-muted-color font-medium">Inicia sesión para continuar</span>
+                </div>
+                <div>
+                    <label for="usuario" class="block text-surface-900 dark:text-surface-0 text-xl font-medium mb-2">Usuario</label>
+                    <input pInputText id="usuario" name="usuario" type="text" placeholder="Nombre de usuario" class="w-full md:w-[30rem] mb-8" [(ngModel)]="usuario" />
+
+                    <label for="password" class="block text-surface-900 dark:text-surface-0 font-medium text-xl mb-2">Password</label>
+                    <p-password inputId="password" [(ngModel)]="password" placeholder="Password" [toggleMask]="true" styleClass="mb-4" [fluid]="true" [feedback]="false"></p-password>
+
+                    <div class="flex items-center justify-between mt-2 mb-8 gap-8">
+                        <!--<div class="flex items-center">
+                            <p-checkbox [(ngModel)]="checked" inputId="rememberme" binary class="mr-2"></p-checkbox>
+                            <label for="rememberme">Recordar</label>
+                        </div>
+                        <span class="font-medium no-underline ml-2 text-right cursor-pointer text-primary">¿Has olvidado tu contraseña?</span>-->
+                    </div>
+                    <div>
+                        <div class="flex gap-4 justify-end">
+                            <p *ngIf="!isValid" class="font-medium no-underline ml-2 error-messages">Credenciales invalidas!!!</p>
+                        </div>
+                        <p-button label="Ingresar" styleClass="w-full" (click)="OnSubmit()"></p-button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

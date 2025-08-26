@@ -1,0 +1,76 @@
+<p-toolbar styleClass="mb-6">
+    <ng-template #start>
+        <div class="grid grid-cols-1 gap-4 " [style]="{  }" >
+            <div class="flex flex-wrap justify-end gap-2" >
+                <div class="flex-initial" [style]="{  }">
+                    <p-button   pTooltip="Recargar tableros" tooltipPosition="top"
+                                icon="pi pi-sync" 
+                                severity="secondary"                                 
+                                (click)="refreshTable()"/>
+                </div>
+                <div class="flex-initial" [style]="{  }">
+                    <p-button   pTooltip="Crear nuevo tablero" tooltipPosition="top"
+                                icon="pi pi-plus"                                
+                                severity="secondary"                                 
+                                (click)="openNew()"/>        
+                </div>            
+            </div>
+        </div>        
+    </ng-template>
+
+    <ng-template #end>
+    </ng-template>
+</p-toolbar>
+
+
+<p-table 
+    #dt
+    [value]="tableros()"
+    [rows]="10"
+    [columns]="cols"
+    [paginator]="true"
+    [globalFilterFields]="['name','responsible', 'isActive']"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    [(selection)]="selectedTableros"
+    [rowHover]="true"
+    dataKey="id"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    [showCurrentPageReport]="true"
+    [rowsPerPageOptions]="[10, 20, 30]"
+    >
+    <ng-template #caption>
+        <div class="flex items-center justify-between">
+            <h5 class="m-0">Tableros Power BI</h5>
+            <p-iconfield>
+                <p-inputicon styleClass="pi pi-search" />
+                <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Buscar..."  class="w-full sm:w-auto"/>
+            </p-iconfield>
+        </div>
+    </ng-template>
+    <ng-template #header>
+        <tr>
+            <th pSortableColumn="nombre">Tablero <p-sortIcon field="nombre" ></p-sortIcon></th>
+            <th pSortableColumn="responsable">Responsable <p-sortIcon field="responsable" ></p-sortIcon></th>
+            <th pSortableColumn="estado">Estado <p-sortIcon field="estado"></p-sortIcon></th>
+            <th>Acciones</th>
+        </tr>
+    </ng-template>
+    <ng-template #body let-tablero>
+        <tr>
+            <td>{{ tablero.name }}</td>            
+            <td>{{ tablero.responsible }}</td>            
+            <td>{{ tablero.isActive }}</td>
+            <td>
+                <div class="flex gap-1">
+                    <div class="flex-initial" [style]="{  }">
+                        <p-button icon="pi pi pi-eye" class="mr-2" [rounded]="true" [outlined]="true" (click)="openUrlIn(tablero)" />
+                    </div>
+                    <div class="flex-initial" [style]="{  }">
+                        <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="openDetail(tablero)" />
+                    </div>
+                </div>
+                              
+            </td>
+        </tr>
+    </ng-template>                
+</p-table>

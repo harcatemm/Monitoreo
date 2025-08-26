@@ -1,0 +1,100 @@
+<style>
+    textarea {
+        width: 100%;
+        height: 100%;
+        outline: none;
+        resize: none;
+    }
+</style>
+<div class="card">
+    <p-toast [showTransitionOptions]="'250ms'" [showTransformOptions]="'translateX(100%)'" [hideTransitionOptions]="'150ms'" [hideTransformOptions]="'translateX(100%)'" />
+    <p-button icon="pi pi-arrow-left" label="Volver" styleClass="p-button-text" (click)="goBack()"></p-button>    
+
+    <div class="card flex flex-col gap-6">
+        <p-fluid>
+            <div class="flex">
+                <div *ngIf="isNewServer">
+                    <h3><span for="nombre" class="font-bold mb-4 block">Nuevo servidor</span></h3>
+                </div>
+                <div *ngIf="!isNewServer">
+                    <h3>
+                        <span>Editando Servidor 
+                            <label class="font-bold mb-4 underline">{{ currentServerName }}</label>
+                        </span>
+                    </h3>
+                </div>
+            </div>
+            <div class="flex flex-col md:flex-row gap-6 mb-4">
+                <div class="flex flex-wrap gap-2 w-full">
+                    <span for="nombre" class="font-bold mb-0 block">Nombre Servidor</span>
+                    <input 
+                        type="text" 
+                        id="nombre" 
+                        pInputText
+                        placeholder="Nombre del servidor"
+                        [(ngModel)]="server.name"
+                        required />
+                </div>
+                <div class="flex flex-wrap gap-2 w-full">
+                    <span for="estado" class="font-bold mb-0 block">Estado</span>
+                    <p-select
+                        class="w-full"
+                        placeholder="Seleccione un estado"
+                        [options]="SelectStatus"
+                        [(ngModel)]="server.isActive"
+                        appendTo="body"                           
+                        [style]="{}" />                               
+                </div>                
+            </div>
+            
+            <div class="flex flex-col md:flex-row gap-6 mb-4">
+                <div class="flex flex-wrap gap-2 w-full">
+                    <span class="font-bold mb-0 block">Sistema Operativo</span>
+                    <input 
+                        type="text" 
+                        id="sistema-operativo" 
+                        pInputText
+                        placeholder="Sistema operativo"
+                        [(ngModel)]="server.os"
+                        required />
+                </div>   
+                <div class="flex flex-wrap gap-2 w-full">
+                    <span class="font-bold mb-0 block">Ip</span>
+                    <input 
+                        type="text" 
+                        id="ip" 
+                        pInputText
+                        placeholder="1.1.1.1"
+                        [(ngModel)]="server.ip"
+                        required />
+                </div>                   
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-6 mb-4">
+                <div class="flex flex-wrap md:w-full gap-2">
+                    <span class="font-bold mb-0 block">Descripción</span>
+                    <textarea 
+                        pTextarea 
+                        pInputTextarea  
+                        id="address"
+                        class="textarea" 
+                        [(ngModel)]="server.description"
+                        placeholder="Descripción">
+                    </textarea>
+                </div>                                      
+            </div>            
+        </p-fluid>
+        <p-toolbar styleClass="mb-6">
+            <p-fluid>
+                <div class="flex justify-center">
+                    <button pButton pRipple type="button" icon="pi pi-check" class="p-button-rounded p-button-success"
+                        (click)="onSaveAplicacion()">
+                    </button>
+                    <button pButton pRipple type="button" icon="pi pi-times" class="p-button-rounded p-button-danger ml-2"
+                        (click)="onCancel()">
+                    </button>
+                </div>
+            </p-fluid>
+        </p-toolbar>
+    </div>
+</div>

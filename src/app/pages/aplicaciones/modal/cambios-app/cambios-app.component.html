@@ -1,0 +1,167 @@
+<!--Por medio de este componente se puede editar y crear una nueva aplicacion-->
+<form [formGroup]="appInfoForm" (ngSubmit)="onSubmit()">
+    <div class="grid grid-cols-1 gap-4">
+        <div class="" [style]="{  }" >
+                <div *ngIf="respuestaGuardarCambios === 'OK'" class="success-message">
+                    ¡Los cambios se guardaron exitosamente!
+                </div>
+          
+                <div *ngIf="respuestaGuardarCambios === 'Error'" class="error-message">
+                    ¡Ocurrió un error guardando los cambios!
+                </div>
+        </div>
+        <div class="" [style]="{  }" formGroupName="app">
+            <div class="flex gap-4 items-center rounded-xl" [ngClass]="EstadoAplicacionCSSClass" [style]="{ 'height':'46px' }">
+                <div class="flex-initial" [style]="{  }">
+                    <i class="pi pi-eye" style="margin-right: 8px;"></i>
+                    <label for="nombre"><strong>Estado:</strong></label>
+                </div>
+                <div class="grow flex justify-end" >
+                    <div class=""> 
+                        <p-togglebutton formControlName="status"
+                                    id="status" 
+                                    onLabel="Activa" 
+                                    offLabel="Detenida"                                     
+                                    styleClass="min-w-20"
+                                    (click)="CambioDeEstado()"/>
+                    </div>
+                </div>
+
+            </div>
+            <div class="flex gap-4">
+                <div class="flex-initial" [style]="{  }">
+                    <i class="pi pi-globe" style="margin-right: 8px;"></i>
+                    <label for="nombre"><strong>Nombre De La Aplicación:</strong></label>
+                </div>
+                <div class="grow flex justify-end" [style]="{  }">
+                    <input pInputText id="nombre" type="text" class="w-full" pSize="small" formControlName="nombre"/>
+                </div>
+            </div>
+            <!--##Inicio## Validacion del nombre de la app-->
+            <div class="flex gap-4 justify-end">
+                <div class="error-messages">                    
+                    <p *ngIf="appInfoForm.get('app.nombre')?.errors?.['MinLength']" class="async-error">El nombre debe ser de 6 caracteres como minimo.</p>
+                    <p *ngIf="appInfoForm.get('app.nombre')?.errors?.['InvalidName']" class="async-error">El nombre no es valido!!!</p>    
+                </div>
+            </div>
+            <!--##Fin##-->
+            <div class="flex gap-4">
+                <div class="flex-initial" [style]="{  }">
+                    <i class="pi pi-link" style="margin-right: 8px;"></i>
+                    <label for="urlapp"><strong>Url De La Aplicación:</strong></label>
+                </div>
+                <div class="grow flex justify-end" [style]="{  }">
+                    <input pInputText id="urlapp" type="text" class="w-full" pSize="small" formControlName="url" />
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <div class="flex-initial" [style]="{  }">
+                    <i class="pi pi-address-book" style="margin-right: 8px;"></i>
+                    <label for="descripcionapp"><strong>Descripción De La Aplicación:</strong></label>
+                </div>                
+            </div>
+            <div class="flex gap-4">
+                <textarea   pTextarea id="descripcionapp" 
+                            name="nombreapp"
+                            rows="5" cols="30" 
+                            class="w-full" 
+                            pSize="small" 
+                            [style]="{'resize': 'none'}"
+                            formControlName="descripcion">
+                </textarea>                
+            </div>
+        </div>
+        <div class="" [style]="{  }" formGroupName="appDetalle">
+            <div class="flex gap-4">
+                <div class="flex-initial" [style]="{  }">
+                    <i class="pi pi-folder-open" style="margin-right: 8px;"></i>
+                    <label for="areaapp"><strong>Área Responsable:</strong></label>
+                </div>
+                <div class="w-32 grow flex justify-end" [style]="{  }">
+                    <input pInputText id="areaapp" name="areaapp" type="text" class="w-full" pSize="small" formControlName="arearesponsable" />
+                </div>
+            </div>
+            <!--##Inicio## area-->
+            <div class="flex gap-4 justify-end">
+                <div  *ngIf="appInfoForm.get('appDetalle.arearesponsable')?.invalid" class="error-messages">                    
+                    <p class="async-error">Se debe asignar un área encargada!</p>                    
+                </div>
+            </div>
+            <!--##Fin##-->
+            <div class="flex gap-4">
+                <div class="flex-initial" [style]="{  }">
+                    <i class="pi pi-user" style="margin-right: 8px;"></i>
+                    <label for="personaapp"><strong>Persona Responsable:</strong></label>
+                </div>
+                <div class="w-32 grow flex justify-end" [style]="{  }">
+                    <input pInputText id="personaapp" type="text" class="w-full" pSize="small" formControlName="personaresponsable"/>
+                </div>
+            </div>
+            <!--##Inicio## persona-->
+            <div class="flex gap-4 justify-end">
+                <div  *ngIf="appInfoForm.get('appDetalle.personaresponsable')?.invalid" class="error-messages">                    
+                    <p class="async-error">Se debe asignar una persona encargada!</p>                    
+                </div>
+            </div>
+            <!--##Fin##-->
+            <div class="flex gap-4">
+                <div class="flex-initial" [style]="{  }">
+                    <i class="pi pi-at" style="margin-right: 8px;"></i>
+                    <label for="emailpersona"><strong>Email:</strong></label>
+                </div>
+                <div class="w-32 grow flex justify-end" [style]="{  }">
+                    <input pInputText id="emailpersona" type="text" class="w-full" pSize="small" formControlName="emailpersonaresponsable"/>
+                </div>
+            </div>
+            <!--##Inicio## Email-->
+            <div class="flex gap-4 justify-end">
+                <div  *ngIf="appInfoForm.get('appDetalle.emailpersonaresponsable')?.invalid" class="error-messages">                    
+                    <p class="async-error">Se debe asignar un Email valido!</p>                    
+                </div>
+            </div>
+            <!--##Fin##-->
+            <div class="flex gap-4">
+                <div class="flex-initial" [style]="{  }">
+                    <i class="pi pi-code" style="margin-right: 8px;"></i>
+                    <label for="plataforma"><strong>Plataforma De Desarrollo:</strong></label>
+                </div>
+                <div class="w-32 grow flex justify-end" [style]="{  }">
+                    <input pInputText id="plataforma" type="text" class="w-full" pSize="small" formControlName="plataformadedesarrollo"/>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <div class="flex-initial" [style]="{  }">
+                    <i class="pi pi-desktop" style="margin-right: 8px;"></i>
+                    <label for="serverapp"><strong>Servidor De Aplicaciones:</strong></label>
+                </div>
+                <div class="w-32 grow flex justify-end" [style]="{  }">
+                    <input pInputText id="serverapp" type="text" class="w-full" pSize="small" formControlName="servidordeapp"/>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <div class="flex-initial" [style]="{  }">
+                    <i class="pi pi-database" style="margin-right: 8px;"></i>
+                    <label for="serverdb"><strong>Servidor DB:</strong></label>
+                </div>
+                <div class="w-32 grow flex justify-end" [style]="{  }">
+                    <input pInputText id="serverdb" type="text" class="w-full" pSize="small" formControlName="servidordb"/>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <div class="flex-initial" [style]="{  }">
+                    <i class="pi pi-link" style="margin-right: 8px;"></i>
+                    <label for="urlDiagram"><strong>Diagrama De Arquitectura:</strong></label>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <div class="grow flex justify-end" [style]="{  }">
+                    <input pInputText id="urlDiagram" type="text" class="w-full" pSize="small" formControlName="urldiagramaarquitectura" />
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-end" [style]="{  }">
+            <button pButton type="button" label="Cancelar" [style]="{'margin-right': '4px'}" (click)="cerrarModalEditar(1)"></button>
+            <button pButton type="submit" label="Guardar" severity="success" [disabled]="appInfoForm.invalid"></button>                
+        </div>
+    </div>
+</form>

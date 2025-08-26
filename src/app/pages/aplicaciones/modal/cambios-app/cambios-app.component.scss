@@ -1,0 +1,28 @@
+.success-message {
+    color: green;
+    margin-top: 10px;
+    font-weight: bold;
+  }
+  
+  .error-message {
+    color: red;
+    margin-top: 10px;
+    font-weight: bold;
+  }
+
+  .error-messages p {
+    color: red;
+    font-size: 0.8em;
+    margin-top: 5px;
+  }
+  .async-error {
+    font-style: italic;
+  }
+
+  .status-on {
+    background: linear-gradient(to bottom right, green,2%, white);
+  }
+
+  .status-off {
+    background: linear-gradient(to bottom right, #ec9d93a2,40%, white);
+  }

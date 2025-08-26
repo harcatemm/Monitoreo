@@ -1,0 +1,15 @@
+:root[class*='app-dark'] {
+    --surface-ground: var(--p-surface-950);
+    --code-background: var(--p-surface-800);
+    --code-color: var(--p-surface-100);
+}
+:root[class*='app-dark'] .router-outlet-container {
+    background-color: var(--p-surface-950);
+    color: var(--p-surface-100);
+}
+:root[class*='app-dark'] .custom-svg {
+    fill: #ffffff; /* Color blanco para el tema oscuro */
+    transform: scale(3); /* Escala el SVG al 50% de su tamaño original */
+    margin-left: 50px;
+}
+

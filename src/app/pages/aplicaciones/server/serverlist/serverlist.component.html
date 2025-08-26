@@ -1,0 +1,83 @@
+
+<p-toolbar styleClass="mb-6" >
+    <ng-template #start >
+        <div class="grid grid-cols-1 gap-4 " [style]="{  }" >
+            <div class="flex flex-wrap justify-end gap-2" >
+                <div class="flex-initial" [style]="{  }">
+                    <p-button   pTooltip="Recargar Datos" tooltipPosition="top"
+                                icon="pi pi-sync" 
+                                severity="secondary"                                 
+                                (click)="reloadData()"/>
+                </div>
+                <div class="flex-initial" [style]="{  }">
+                    <p-button   pTooltip="Crear nueva aplicación" tooltipPosition="top"
+                                icon="pi pi-plus"                                
+                                severity="secondary"                                 
+                                (click)="newServer()"/>        
+                </div>            
+            </div>
+        </div>
+    </ng-template>
+    <ng-template #center></ng-template>
+    <ng-template #end>
+        <p-toast [showTransitionOptions]="'250ms'" [showTransformOptions]="'translateX(100%)'" [hideTransitionOptions]="'150ms'" [hideTransformOptions]="'translateX(100%)'" />
+    </ng-template> 
+</p-toolbar>
+
+<!-- 🚀 SPINNER MIENTRAS CARGA -->
+<div *ngIf="isLoading" class="flex justify-center items-center h-60">
+    <p-progressSpinner></p-progressSpinner>
+</div>
+
+<div class="card" *ngIf="!isLoading">    
+    <p-table    #dt
+                dataKey="id" 
+                [value]="servers" 
+                [globalFilterFields]="['name', 'ip', 'os', 'isActive']"
+                [tableStyle]="{ 'min-width': '40rem' }" 
+                [paginator]="true" 
+                [rows]="5" 
+                [rowsPerPageOptions]="[5, 7, 10]"
+                responsiveLayout="scroll" 
+                selectionMode="single"
+                [(selection)]="selectedServer"
+                (onRowSelect)="onRowSelect($event)"
+                (onRowUnselect)="onRowUnselect($event)">
+
+        <ng-template #caption>
+            <div class="flex items-center justify-between">
+                <h5 class="m-0">Lista de Servidores</h5>
+                <p-iconfield>
+                    <p-inputicon styleClass="pi pi-search" />
+                    <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Buscar..."  class="w-full sm:w-auto"/>
+                </p-iconfield>
+            </div>
+        </ng-template>
+
+        <ng-template #header>
+            <tr>
+                <th>Nombre</th>
+                <th>Ip</th>
+                <th>Sistema Operativo</th>
+                <th>Estado</th>
+                <th></th>                
+            </tr>
+        </ng-template>
+        <ng-template #body let-server>
+            <tr [pSelectableRow]="server">
+                <td>{{ server.name }}</td>
+                <td>{{ server.ip }}</td>
+                <td>{{ server.os }}</td>
+                <td>
+                    <p-tag [value]="server.isActive" [severity]="getSeverity(server)"></p-tag>
+                </td>
+                <td>
+                    <div class="flex-initial" [style]="{  }">
+                        <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="openDetail(server)" />
+                    </div>                    
+                </td>
+
+            </tr>
+        </ng-template>        
+    </p-table>    
+</div>

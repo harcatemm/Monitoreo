@@ -1,0 +1,28 @@
+<style>
+    
+    .terminal-container {
+        width: 100%;
+        /*height: 400px; tamaño original 400px*/
+        background: #1e1e1e;        
+    }   
+
+    .terminalHeader {
+        font-family:'Courier New', Courier, monospace;
+        font-size: large;
+        font-weight: 600;
+        margin: 0px, 0px, 4px, 0px;         
+    }
+
+</style>
+
+<div class="card">
+    <div class="terminalHeader">>_ Terminal</div>
+    <div *ngIf="isLoading">
+        <p-progressbar mode="indeterminate" [style]="{'height': '2px'}" />
+    </div>
+    <div    #terminalContainer 
+            class="terminal-container" 
+            [style]="{'height': _cmdObject.height + 'px'}">
+    </div>
+    <p-toast />
+</div>

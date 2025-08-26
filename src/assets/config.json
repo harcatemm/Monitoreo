@@ -1,0 +1,9 @@
+{
+    "backendUrl": "http://localhost:5135",
+
+    "features": {
+        "login": false,
+        "commands": "ping|nslookup|tracert"
+    }
+}
+  

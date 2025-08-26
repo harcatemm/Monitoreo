@@ -1,0 +1,10 @@
+<p-dialog [(visible)]="showRotationMessage" header="Rotación requerida" modal="true" closable="false">
+    <div style="text-align: center">
+      <p>Por favor, gire su dispositivo para una mejor experiencia.</p>
+      <i class="pi pi-mobile" style="font-size: 2rem;"></i>
+    </div>
+  </p-dialog>
+  
+  <!-- Resto de la aplicación -->
+  <router-outlet *ngIf="!showRotationMessage"></router-outlet>
+  

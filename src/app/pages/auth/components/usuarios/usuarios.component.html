@@ -1,0 +1,283 @@
+<p-toolbar styleClass="mb-6">
+    <div class="grid grid-cols-1 gap-2 " [style]="{ width:'100%'  }" >
+        <div class="flex flex-wrap justify-start gap-2" >
+            <div class="flex-initial" [style]="{  }">
+                
+            </div>
+            <div class="flex-initial" [style]="{  }">
+                <p-button   pTooltip="Crear Nuevo Usuario" tooltipPosition="top"
+                            icon="pi pi-plus" 
+                            severity="secondary"
+                            (click)="addNewUser()"                                 
+                            />        
+            </div>
+            <div class="grow" [style]="{ 'padding-left': '1rem' }">
+                <div class="flex content-center gap-2 " *ngIf="userSelected">
+                    <div>
+                        <p-chip class="!py-0 !pl-0 !pr-4" [removable]="true" (onRemove)="onRemoveUser($event)">
+                            <span class="bguser  rounded-full w-9 h-9 flex items-center justify-center">
+                                {{ initials }}
+                            </span>
+                            <span   class="ml-2 font-medium underline cursor-pointer infouser"
+                                    (click)="activeUserInfo()">
+                                Ver Detalle
+                            </span>                                       
+                        </p-chip>
+                    </div>
+                </div>
+            </div>            
+        </div>
+        <div *ngIf="isUserInfoVisible && userInfoForm">
+            <form [formGroup]="userInfoForm" (ngSubmit)="onSubmit()">
+            <p-divider />
+             <div class="flex flex-wrap justify-start" >                
+                <div *ngIf="(userInfoForm.invalid && !userSelected) || (!userInfoForm.invalid && !userSelected)">
+                    <button pButton type="button" 
+                            label="Cancelar" [style]="{'margin-right': '4px'}" 
+                            (click)="onCancel()"></button>
+                </div>
+                <div *ngIf="!userInfoForm.invalid && !confirmPassControl.invalid">                    
+                    <button pButton type="submit" label="Guardar" severity="success" [disabled]="userInfoForm.invalid"></button>                
+                </div>
+            </div>
+            <p-divider />
+            <div class="flex flex-wrap justify-start gap-2 pt-1" >
+                <div class="flex-initial content-center" [style]="{  }">
+                    <span>Nombre</span>
+                </div>
+                <div class="grow" [style]="{  }">
+                    <input pInputText id="nombre" type="text" class="w-full" pSize="small" formControlName="name" />
+                </div>
+                <div class="flex-initial content-center" [style]="{  }">
+                    <span>Area</span>
+                </div>
+                <div class="grow" [style]="{  }">
+                    <input pInputText id="area" type="text" class="w-full" pSize="small" formControlName="area" />        
+                </div>
+            </div> 
+             <!--##Inicio## area-->
+            <div class="flex flex-wrap">
+                <div  *ngIf="userInfoForm.get('name')?.invalid && userInfoForm.get('name')?.touched " class="error-messages">                    
+                    <p class="async-error">Se debe asignar un nombre!!!</p>                    
+                </div>
+            </div>
+            <!--##Fin##-->
+            <div class="flex flex-wrap justify-start gap-2 pt-1" >
+                <div class="flex-initial content-center" [style]="{  }">
+                    <span>E-mail</span>
+                </div>
+                <div class="grow" [style]="{  }">
+                    <input pInputText id="email" type="text" class="w-full" pSize="small" formControlName="username" />        
+                </div> 
+                <div class="flex-initial content-center" [style]="{  }">
+                    <span>Role</span>
+                </div>
+                <div class="grow" [style]="{  }">
+                    <p-select
+                                size="small"
+                                placeholder="Selecione un role"
+                                [options]="SelectRoles"
+                                class="w-full"
+                                appendTo="body"  
+                                formControlName="role"                              
+                                [style]="{'width':'100%'}" />  
+                </div>                  
+            </div>
+            <!--##Inicio## email-->
+            <div class="flex" [style]="{ 'width': '100%' }">
+                <div [style]="{ 'width': '100%' }">
+                    <div class="flex flex-wrap justify-start error-messages">
+                        <div  *ngIf="userInfoForm.get('username')?.invalid && userInfoForm.get('username')?.touched">                    
+                            <p class="async-error">El e-mail no es valido!!!</p>                    
+                        </div>
+                    </div>
+                </div>
+                <div [style]="{ 'width': '100%' }">
+                    <div class="flex flex-wrap justify-end error-messages">
+                        <div *ngIf="userInfoForm.get('role')?.invalid && userInfoForm.get('role')?.touched">
+                            <p class="async-error">Se debe seleccionar un role!!!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--##Fin##-->
+            <div class="flex flex-wrap justify-start gap-2 pt-1" >
+                <div class="flex-initial content-center" [style]="{  }">
+                    <span>Contraseña</span>
+                </div>
+                <div class="grow" [style]="{  }">
+                    <p-password class="w-full" [toggleMask]="true" size="small" formControlName="pass" />  
+                </div>   
+                <div class="flex-initial content-center" [style]="{  }">
+                    <span>Confirmar Contraseña</span>
+                </div>
+                <div class="grow" [style]="{  }">
+                    <p-password class="w-full" [toggleMask]="true" size="small" [formControl]="confirmPassControl" />  
+                </div>              
+            </div> 
+            <!--##Inicio## Validacion del nombre de la app-->
+            <div class="flex flex-wrap justify-end">
+                <div class="error-messages">                    
+                    <div *ngIf="userInfoForm.get('pass')?.errors?.['passwordMismatch']" class="async-error">
+                        La contraseña no coincide!!!
+                    </div>  
+                    <div  *ngIf="userInfoForm.get('pass')?.errors?.['minLength']" class="async-error">                    
+                        La contraseña debe ser mas extensa!!!
+                    </div>              
+                </div>
+            </div>
+            <!--##Fin##-->
+            </form>
+        </div>
+    </div>
+    
+</p-toolbar>
+
+<div class="card">
+    <p-toast />
+    <p-table #dt
+        [value]="users" 
+        [globalFilterFields]="['name', 'area']"
+        dataKey="id" 
+        [tableStyle]="{ 'min-width': '50rem' }"
+        [paginator]="true" 
+        [rows]="10" 
+        [rowsPerPageOptions]="[10, 25, 50]"
+        responsiveLayout="scroll"
+        editMode="row"
+        selectionMode="single"
+        [(selection)]="selectedUser"
+        (onRowSelect)="onRowSelect($event)"
+        (onRowUnselect)="onRowUnselect($event)" >
+         <!--(onEditComplete)="onCellEditComplete($event)"-->
+        <ng-template #caption>
+            <div class="flex items-center justify-between">
+                <h5 class="m-0">Gestion de Usuarios</h5>
+                <p-iconfield>
+                    <p-inputicon styleClass="pi pi-search" />
+                    <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Buscar..."  class="w-full sm:w-auto"/>
+                </p-iconfield>
+            </div>
+        </ng-template>
+        <ng-template #header>
+            <tr>
+                <th class="flex-initial">
+                    Nombre
+                </th>
+                <th style="width:auto">
+                    E-mail
+                </th>
+                <th style="width:auto">
+                    Area
+                </th>
+                <th style="width:auto">
+                    Role
+                </th>
+                <th style="width:auto">                    
+                </th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-user let-editing="editing" let-ri="rowIndex">
+            <tr [pEditableRow]="user" [pSelectableRow]="user">
+                <td>
+                    <p-cellEditor>
+                        <ng-template #input>
+                            <input
+                                pInputText
+                                type="text"
+                                pSize="small"
+                                [(ngModel)]="user.name" />
+                        </ng-template>
+                        <ng-template #output>
+                            {{ user.name }}
+                        </ng-template>
+                    </p-cellEditor>
+                </td>
+                <td>
+                    <p-cellEditor>
+                        <ng-template #input>
+                            <input
+                                pInputText
+                                type="text"
+                                pSize="small"
+                                [(ngModel)]="user.username" />
+                        </ng-template>
+                        <ng-template #output>
+                            {{ user.username }}
+                        </ng-template>
+                    </p-cellEditor>
+                </td>
+                <td>
+                    <p-cellEditor>
+                        <ng-template #input>
+                            <input
+                                pInputText
+                                type="text"
+                                pSize="small"
+                                [(ngModel)]="user.area"
+                                required />
+                        </ng-template>
+                        <ng-template #output>
+                            {{ user.area }}
+                        </ng-template>
+                    </p-cellEditor>
+                </td>
+                <td>
+                    <p-cellEditor>
+                        <ng-template #input>
+                            <p-select
+                                size="small"
+                                [options]="SelectRoles"
+                                appendTo="body"
+                                [(ngModel)]="user.role"
+                                [style]="{'width':'100%'}" />
+                        </ng-template>
+                        <ng-template #output>
+                            {{ user.role }}
+                        </ng-template>
+                    </p-cellEditor>
+                </td>
+                <td>
+                    <div class="flex items-center justify-center gap-2">
+                        <button
+                            *ngIf="!editing"
+                            pButton
+                            pRipple
+                            type="button"
+                            pInitEditableRow
+                            icon="pi pi-pencil"
+                            (click)="onRowEditInit(user)"
+                            text
+                            rounded
+                            severity="secondary"
+                        ></button>
+                        <button
+                            *ngIf="editing"
+                            pButton
+                            pRipple
+                            type="button"
+                            pSaveEditableRow
+                            icon="pi pi-check"
+                            (click)="onRowEditSave(user)"
+                            text
+                            rounded
+                            severity="secondary"
+                        ></button>
+                        <button
+                            *ngIf="editing"
+                            pButton
+                            pRipple
+                            type="button"
+                            pCancelEditableRow
+                            icon="pi pi-times"
+                            (click)="onRowEditCancel(user, ri)"
+                            text
+                            rounded
+                            severity="secondary"
+                        ></button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>

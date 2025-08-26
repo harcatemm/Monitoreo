@@ -1,0 +1,11 @@
+:root {
+    --surface-ground: var(--p-surface-100);
+    --code-background: var(--p-surface-900);
+    --code-color: var(--p-surface-200);
+}
+:root .custom-svg {
+    fill: #00475d; /* Color blanco para el tema oscuro */
+    transform: scale(3);
+    margin-left: 50px;
+}
+

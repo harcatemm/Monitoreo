@@ -1,0 +1,37 @@
+<style>
+
+    .welcomeUser {
+        font-size: 1.125rem;
+        font-weight: 700;
+    }
+
+    .user {
+        font-weight: 700;
+        color: var(--primary-color);;
+    }
+
+</style>
+
+<div class="grid grid-cols-1 gap-4" [style]="{ width:'100%' }">
+   <div class="items-center" [style]="{width:'100%'}">
+        <div class="flex justify-center h-full w-full" [style]="{}">
+            <p-fieldset legend="{{ role }}" [style]="{width:'100%'}" styleClass="w-full">
+                <p class="m-0">
+                    <label class="welcomeUser">Hola, </label> 
+                    <label class="user">{{ objectUser?.name }}</label>
+                </p>
+                <div class="flex items-center" [style]="{ height:'45px'}"> 
+                    <label class="">{{ objectUser?.username }} </label>
+                </div>
+                <div class="flex items-center h-full w-full" [style]="{'margin-top' : '5px'}">
+                    <p-chip *ngIf="!isDevMode" label="Logout" icon="pi pi-sign-out" class="cursor-pointer" (click)="logout()" /> <!--[removable]="true"-->                
+                </div>
+            </p-fieldset>
+        </div>
+            
+    </div>
+</div>
+
+
+
+
